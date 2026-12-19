@@ -16,54 +16,76 @@
   @media (prefers-color-scheme: light){
     :root{ --bg:#dfe9ff; --panel:#ffffff; --ink:#141a33; --muted:#4c587f; --btn:#eef1ff; --btn-ink:#141a33; }
   }
-  html,body{ margin:0; padding:0; }
+  html,body{ margin:0; padding:0; height:100%; }
   body{
     background:var(--bg); color:var(--ink);
     font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
-    padding-bottom:var(--bottom);
-    min-height:100dvh;
+    height:100vh; height:100svh; height:100dvh;
+    overflow:hidden; overscroll-behavior:none;
   }
-  .wrap{ max-width:1060px; margin:0 auto; padding:10px 12px 14px; }
-  .hud{
-    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-    padding:6px 2px 10px;
+  /* O jogo é só panorâmica: a área útil é a tela inteira (viewport dinâmico,
+     já descontando barra do navegador e safe-areas) e o palco 16:9 é
+     dimensionado por JS para caber inteiro, sem corte nem rolagem. */
+  .wrap{
+    height:100%; display:flex; align-items:center; justify-content:center;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             var(--bottom) env(safe-area-inset-left, 0px);
   }
-  .hud .stat{
-    background:var(--panel); border-radius:12px; padding:7px 12px;
-    font-weight:800; font-size:15px; line-height:1.15; min-height:36px;
-    display:flex; align-items:center; gap:6px;
-  }
-  .hud .stat small{ display:block; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
-  .hud .spacer{ flex:1; }
-  .icon-btn{
-    appearance:none; border:0; cursor:pointer; background:var(--btn); color:var(--btn-ink);
-    width:44px; height:44px; border-radius:12px; font-size:20px; font-weight:800;
-    display:inline-flex; align-items:center; justify-content:center;
-  }
-  .icon-btn:active{ transform:scale(.94); }
   .stage{
-    position:relative; border-radius:18px; overflow:hidden;
+    position:relative; flex:none; border-radius:18px; overflow:hidden;
     box-shadow:0 18px 44px rgba(0,0,0,.38);
     background:#5c94fc; touch-action:none; user-select:none; -webkit-user-select:none;
+    width:min(100%, calc(100dvh * 16 / 9)); aspect-ratio:16/9;
   }
-  canvas{ display:block; width:100%; height:auto; aspect-ratio:16/9; }
+  canvas{ display:block; width:100%; height:100%; }
+
+  /* HUD sobre o jogo, para o palco usar a altura toda da tela */
+  .hud{
+    position:absolute; top:8px; left:8px; right:8px; z-index:5;
+    display:flex; align-items:center; gap:6px; pointer-events:none;
+  }
+  .hud .stat{
+    background:rgba(16,20,40,.72); color:#fff; border-radius:10px; padding:5px 10px;
+    font-weight:800; font-size:15px; line-height:1.15; min-height:36px;
+    display:flex; align-items:center; gap:6px; white-space:nowrap;
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .hud .stat small{ display:block; font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#aab3d6; }
+  .levels{ display:flex; gap:4px; margin:0 auto; pointer-events:none; }
+  .lvl-btn{
+    appearance:none; border:0; cursor:pointer; font:inherit; font-weight:900; font-size:14px;
+    min-width:36px; height:36px; padding:0 8px; border-radius:10px; pointer-events:auto;
+    background:rgba(16,20,40,.72); color:#fff;
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .lvl-btn.active{ background:var(--accent); color:#141a33; }
+  .lvl-btn:disabled{ opacity:.45; cursor:default; }
+  .icon-btn{
+    appearance:none; border:0; cursor:pointer; pointer-events:auto; flex:none;
+    background:rgba(16,20,40,.72); color:#fff;
+    width:38px; height:38px; border-radius:10px; font-size:18px; font-weight:800;
+    display:inline-flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .icon-btn:active{ transform:scale(.94); }
+
   .overlay{
-    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:20px; gap:10px;
+    position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:52px 20px 16px; gap:10px;
     background:linear-gradient(180deg, rgba(10,14,34,.18), rgba(10,14,34,.55));
     color:#fff;
   }
   .overlay[hidden]{ display:none; }
   .overlay h1{
-    margin:0; font-size:clamp(38px,8vw,72px); line-height:.95; font-weight:900; letter-spacing:-.01em;
+    margin:0; font-size:clamp(30px, min(8vw, 13dvh), 72px); line-height:.95; font-weight:900; letter-spacing:-.01em;
     text-shadow:0 4px 0 #141a33, 0 8px 22px rgba(0,0,0,.45);
   }
   .overlay h1 .limbo{ color:var(--accent); }
-  .overlay p{ margin:0; max-width:560px; font-size:clamp(14px,2.6vw,18px); font-weight:700; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .overlay p{ margin:0; max-width:560px; font-size:clamp(12.5px, min(2.6vw, 4.2dvh), 18px); font-weight:700; text-shadow:0 2px 8px rgba(0,0,0,.6); }
   .big-btn{
-    appearance:none; border:0; cursor:pointer; margin-top:8px;
+    appearance:none; border:0; cursor:pointer; margin-top:6px;
     background:var(--accent); color:#141a33; font:inherit; font-weight:900;
-    font-size:clamp(18px,3.4vw,24px); padding:14px 34px; border-radius:999px; min-height:54px;
+    font-size:clamp(17px, min(3.4vw, 5.5dvh), 24px); padding:12px 34px; border-radius:999px; min-height:50px;
     box-shadow:0 6px 0 #c79a12, 0 14px 26px rgba(0,0,0,.35);
   }
   .big-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #c79a12; }
@@ -71,89 +93,134 @@
   .keys b{ background:rgba(255,255,255,.22); border-radius:6px; padding:1px 7px; }
   .credits{ font-size:14px !important; color:var(--accent); }
   .toast{
-    position:absolute; left:50%; top:14px; transform:translateX(-50%) translateY(-8px);
-    background:rgba(16,20,40,.88); color:#fff; font-weight:900; font-size:clamp(15px,3vw,21px);
+    position:absolute; left:50%; top:54px; z-index:6; transform:translateX(-50%) translateY(-8px);
+    background:rgba(16,20,40,.88); color:#fff; font-weight:900; font-size:clamp(14px, min(3vw, 5dvh), 21px);
     padding:9px 20px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
     white-space:nowrap; max-width:94%;
   }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* Controles touch sobre o palco, nos cantos inferiores */
   .controls{
+    position:absolute; left:12px; right:12px; bottom:10px; z-index:3;
     display:flex; justify-content:space-between; align-items:flex-end; gap:12px;
-    padding-top:12px;
+    pointer-events:none;
   }
   .pad{ display:flex; gap:12px; }
   .touch-btn{
-    appearance:none; border:0; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none;
-    width:72px; height:72px; border-radius:50%;
-    background:var(--btn); color:var(--btn-ink); font-size:30px; font-weight:900;
+    appearance:none; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none;
+    pointer-events:auto;
+    width:64px; height:64px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.4);
+    background:rgba(16,20,40,.55); color:#fff; font-size:27px; font-weight:900;
     box-shadow:0 6px 16px rgba(0,0,0,.28);
     display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
   }
-  .touch-btn.jump{ width:88px; height:88px; background:var(--accent2); color:#fff; font-size:15px; letter-spacing:.04em; }
-  .touch-btn.on{ filter:brightness(1.35); transform:scale(.93); }
-  .hint{ color:var(--muted); font-size:13px; font-weight:700; text-align:center; padding:10px 4px 0; line-height:1.5; }
-  .levels{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding-top:10px; }
-  .lvl-btn{
-    appearance:none; border:0; cursor:pointer; font:inherit; font-weight:900; font-size:14px;
-    min-width:44px; min-height:44px; padding:8px 14px; border-radius:12px;
-    background:var(--btn); color:var(--btn-ink);
-  }
-  .lvl-btn.active{ background:var(--accent); color:#141a33; }
-  .lvl-btn:disabled{ opacity:.38; cursor:default; }
-  @media (min-width:900px){
+  .touch-btn.jump{ width:78px; height:78px; background:rgba(255,93,143,.88); font-size:14px; letter-spacing:.04em; }
+  .touch-btn.on{ filter:brightness(1.4); transform:scale(.93); }
+  @media (min-width:900px) and (pointer:fine){
     .controls{ display:none; }
   }
-  @media (max-width:560px){
-    .hud{ flex-wrap:nowrap; gap:5px; }
-    .hud .stat{ font-size:13px; padding:6px 7px; }
+
+  /* Telas baixas (celular deitado): tudo compacto, nada cortado */
+  @media (max-height:480px){
+    .stage{ border-radius:10px; }
+    .hud{ top:6px; left:6px; right:6px; gap:4px; }
+    .hud .stat{ font-size:13px; padding:4px 7px; min-height:32px; }
     .hud .stat small{ display:none; }
-    .icon-btn{ width:40px; height:40px; font-size:17px; flex:none; }
-    .overlay{ padding:8px 14px; gap:5px; justify-content:center; }
-    .overlay h1{ font-size:31px; }
-    .overlay p{ font-size:12.5px; line-height:1.3; }
+    .lvl-btn{ min-width:32px; height:32px; font-size:13px; padding:0 6px; }
+    .icon-btn{ width:34px; height:34px; font-size:16px; }
+    .controls{ left:10px; right:10px; bottom:8px; }
+    .pad{ gap:10px; }
+    .touch-btn{ width:58px; height:58px; font-size:24px; }
+    .touch-btn.jump{ width:70px; height:70px; font-size:13px; }
+    .overlay{ padding:44px 16px 10px; gap:6px; }
     .overlay .keys{ display:none; }
-    .big-btn{ font-size:17px; padding:9px 28px; min-height:44px; margin-top:3px; }
-    .touch-btn{ width:68px; height:68px; }
-    .touch-btn.jump{ width:84px; height:84px; }
+    .big-btn{ min-height:44px; padding:9px 30px; }
+    .toast{ top:46px; padding:7px 16px; }
   }
-  :fullscreen .wrap, :-webkit-full-screen .wrap{ max-width:none; height:100%; display:flex; flex-direction:column; justify-content:center; }
+  @media (max-width:760px){
+    .hud .stat small{ display:none; }
+  }
+
+  /* Retrato: nada de jogo cortado — pede para girar e pausa */
+  .rotate{
+    position:fixed; inset:0; z-index:100; display:none;
+    align-items:center; justify-content:center; text-align:center;
+    padding:24px calc(24px + env(safe-area-inset-right, 0px))
+            calc(24px + var(--bottom)) calc(24px + env(safe-area-inset-left, 0px));
+    background:linear-gradient(180deg, #5c94fc 0%, #3b4a9e 62%, #1a1f33 100%);
+    color:#fff;
+  }
+  .rotate-inner{ max-width:340px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .rotate h1{ margin:0; font-size:34px; line-height:1.08; font-weight:900; text-shadow:0 3px 0 rgba(20,26,51,.55); }
+  .rotate p{ margin:0; font-size:16.5px; line-height:1.45; font-weight:700; text-shadow:0 2px 8px rgba(0,0,0,.45); }
+  .rotate .phone{ width:92px; height:92px; animation:gira 2.4s ease-in-out infinite; }
+  @keyframes gira{
+    0%, 28% { transform:rotate(0deg); }
+    52%, 82% { transform:rotate(-90deg); }
+    100% { transform:rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rotate .phone{ animation:none; transform:rotate(-90deg); }
+  }
+  @media (orientation:portrait){
+    .rotate{ display:flex; }
+    .wrap{ display:none; }
+  }
+  :fullscreen .wrap, :-webkit-full-screen .wrap{ background:#000; }
+  :fullscreen .stage, :-webkit-full-screen .stage{ border-radius:0; box-shadow:none; }
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
-  <div class="hud" aria-label="Placar do jogo">
-    <div class="stat"><span><small>Fase</small><span id="hudLevel">1 / 5</span></span></div>
-    <div class="stat"><span><small>Mortes</small><span id="hudDeaths">💀 0</span></span></div>
-    <div class="stat"><span><small>Moedas</small><span id="hudCoins">🪙 0</span></span></div>
-    <div class="stat"><span><small>Tempo</small><span id="hudTime">0:00</span></span></div>
-    <div class="spacer"></div>
-    <button class="icon-btn" id="btnRestart" title="Reiniciar a fase (R)" aria-label="Reiniciar a fase">↺</button>
-    <button class="icon-btn" id="btnSound" title="Som ligado/desligado (M)" aria-label="Alternar som">🔊</button>
-    <button class="icon-btn" id="btnFull" title="Tela cheia (F)" aria-label="Tela cheia">⛶</button>
-  </div>
-
   <div class="stage" id="stage">
     <canvas id="game" width="960" height="540" aria-label="Cat Limbo: jogo de plataforma cheio de armadilhas"></canvas>
+
+    <div class="hud" aria-label="Placar do jogo">
+      <div class="stat"><span><small>Fase</small><span id="hudLevel">1 / 5</span></span></div>
+      <div class="stat"><span><small>Mortes</small><span id="hudDeaths">💀 0</span></span></div>
+      <div class="stat"><span><small>Moedas</small><span id="hudCoins">🪙 0</span></span></div>
+      <div class="stat"><span><small>Tempo</small><span id="hudTime">0:00</span></span></div>
+      <div class="levels" id="levels" aria-label="Escolher fase"></div>
+      <button class="icon-btn" id="btnRestart" title="Reiniciar a fase (R)" aria-label="Reiniciar a fase">↺</button>
+      <button class="icon-btn" id="btnSound" title="Som ligado/desligado (M)" aria-label="Alternar som">🔊</button>
+      <button class="icon-btn" id="btnFull" title="Tela cheia em panorâmica (F)" aria-label="Tela cheia em panorâmica">⛶</button>
+    </div>
+
     <div class="toast" id="toast"></div>
+
     <div class="overlay" id="overlay">
       <h1>CAT <span class="limbo">LIMBO</span></h1>
       <p id="ovText">Parece um joguinho de plataforma inocente… mas nada aqui é confiável. O chão some, o bloco cai, a bandeira foge. Decore as pegadinhas e sobreviva!</p>
       <button class="big-btn" id="btnStart">▶ Jogar</button>
-      <p class="keys">PC: <b>←</b> <b>→</b> ou <b>A</b>/<b>D</b> para andar · <b>Espaço</b> / <b>W</b> / <b>↑</b> para pular<br>No celular: use os botões na tela</p>
+      <p class="keys">PC: <b>←</b> <b>→</b> ou <b>A</b>/<b>D</b> para andar · <b>Espaço</b> / <b>W</b> / <b>↑</b> para pular<br>Celular: deitado (panorâmica), com os botões na tela · <b>⛶</b> para tela cheia</p>
       <p class="credits" id="ovCredits" hidden>Um jogo de Félix &amp; Sexta-feira 🖤</p>
     </div>
-  </div>
 
-  <div class="controls" aria-label="Controles na tela">
-    <div class="pad">
-      <button class="touch-btn" id="btnLeft" aria-label="Andar para a esquerda">◀</button>
-      <button class="touch-btn" id="btnRight" aria-label="Andar para a direita">▶</button>
+    <div class="controls" aria-label="Controles na tela">
+      <div class="pad">
+        <button class="touch-btn" id="btnLeft" aria-label="Andar para a esquerda">◀</button>
+        <button class="touch-btn" id="btnRight" aria-label="Andar para a direita">▶</button>
+      </div>
+      <button class="touch-btn jump" id="btnJump" aria-label="Pular">PULAR</button>
     </div>
-    <button class="touch-btn jump" id="btnJump" aria-label="Pular">PULAR</button>
   </div>
+</div>
 
-  <div class="levels" id="levels" aria-label="Escolher fase"></div>
-  <p class="hint">PC: setas ou A/D + Espaço para pular · Celular: botões na tela.<br>Se algo parecer seguro demais, provavelmente é armadilha. 😈</p>
+<div class="rotate" id="rotate" role="alertdialog" aria-label="Gire o celular para jogar">
+  <div class="rotate-inner">
+    <svg class="phone" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="31" y="6" width="38" height="88" rx="9" fill="rgba(10,10,18,.85)" stroke="#fff" stroke-width="4"/>
+      <circle cx="50" cy="86" r="3.4" fill="#fff"/>
+      <ellipse cx="43" cy="42" rx="3.4" ry="5.4" fill="#fff"/>
+      <ellipse cx="57" cy="42" rx="3.4" ry="5.4" fill="#fff"/>
+      <path d="M36 30 Q50 20 64 30" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h1>Gire o celular<br>para jogar</h1>
+    <p>O Cat Limbo funciona só em <b>panorâmica</b> (deitado), para nada ficar cortado. Vire o aparelho — o jogo está pausado e continua de onde parou.</p>
+  </div>
 </div>
 
 <script>
@@ -434,7 +501,9 @@ function renderLevelButtons(){
   levels.forEach(function(lv, i){
     var b = document.createElement("button");
     b.className = "lvl-btn" + (i === state.levelIndex ? " active" : "");
-    b.textContent = (i <= state.unlocked ? "" : "🔒 ") + "Fase " + (i+1);
+    b.textContent = i <= state.unlocked ? String(i+1) : "🔒";
+    b.title = "Fase " + (i+1) + (i <= state.unlocked ? "" : " (bloqueada)");
+    b.setAttribute("aria-label", b.title);
     b.disabled = i > state.unlocked;
     b.addEventListener("click", function(){
       hideOverlay(); loadLevel(i);
@@ -450,10 +519,26 @@ function toggleSound(){
 function toggleFullscreen(){
   var wrap = el("wrap");
   try{
-    if(document.fullscreenElement) document.exitFullscreen();
-    else if(wrap.requestFullscreen) wrap.requestFullscreen();
-    else if(wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+    if(document.fullscreenElement){
+      try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+      document.exitFullscreen();
+    } else {
+      var lockLandscape = function(){
+        try{
+          if(screen.orientation && screen.orientation.lock){
+            var lp = screen.orientation.lock("landscape");
+            if(lp && lp.catch) lp.catch(function(){});
+          }
+        }catch(e){}
+      };
+      var p = null;
+      if(wrap.requestFullscreen) p = wrap.requestFullscreen();
+      else if(wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+      if(p && p.then) p.then(lockLandscape).catch(function(){});
+      else setTimeout(lockLandscape, 300);
+    }
   }catch(e){}
+  setTimeout(fitStage, 350);
 }
 el("btnSound").addEventListener("click", toggleSound);
 el("btnFull").addEventListener("click", toggleFullscreen);
@@ -471,6 +556,7 @@ function showOverlay(title, text, btn, credits){
   overlay.hidden = false;
 }
 function startFromOverlay(){
+  if(pausedByOrientation) return;
   if(state.mode === "menu"){
     state.deaths = 0; state.coinsTotal = 0; state.time = 0;
     hideOverlay(); loadLevel(state.levelIndex);
@@ -1215,16 +1301,49 @@ var last = performance.now();
 function frame(now){
   var dt = Math.min(0.033, (now - last) / 1000);
   last = now;
-  update(dt);
+  if(!pausedByOrientation) update(dt);
   draw(now / 1000);
   requestAnimationFrame(frame);
 }
+
+/* ---------- panorâmica: palco sempre inteiro na tela ---------- */
+var portraitMq = window.matchMedia("(orientation: portrait)");
+var pausedByOrientation = portraitMq.matches;
+function fitStage(){
+  var vv = window.visualViewport;
+  var vw = vv ? vv.width : window.innerWidth;
+  var vh = vv ? vv.height : window.innerHeight;
+  var cs = getComputedStyle(el("wrap"));
+  var availW = vw - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  var availH = vh - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  var scale = Math.min(availW / W, availH / H, 1.35);
+  var w = Math.max(240, Math.floor(W * scale));
+  var h = Math.floor(w * H / W);
+  if(h > availH){ h = Math.floor(availH); w = Math.floor(h * W / H); }
+  var stage = el("stage");
+  stage.style.width = w + "px";
+  stage.style.height = h + "px";
+}
+function syncOrientation(){
+  pausedByOrientation = portraitMq.matches;
+  keys.left = false; keys.right = false; releaseJump();
+  fitStage();
+  /* a barra do navegador pode mudar de tamanho logo após girar */
+  setTimeout(fitStage, 120);
+  setTimeout(fitStage, 400);
+}
+if(portraitMq.addEventListener) portraitMq.addEventListener("change", syncOrientation);
+else if(portraitMq.addListener) portraitMq.addListener(syncOrientation);
+window.addEventListener("resize", fitStage);
+window.addEventListener("orientationchange", syncOrientation);
+document.addEventListener("fullscreenchange", function(){ setTimeout(fitStage, 60); });
+if(window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
 
 /* menu: carrega a fase 1 atrás do overlay */
 state.level = buildLevels()[0];
 state.flagX = state.level.flag.x; state.flagTargetX = state.flagX;
 player = newPlayer(state.level.start);
-updateHud(); renderLevelButtons();
+updateHud(); renderLevelButtons(); fitStage();
 requestAnimationFrame(frame);
 </script>
 </body>
