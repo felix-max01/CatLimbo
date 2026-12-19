@@ -354,7 +354,10 @@ function buildLevels(){
       S(280,348,48,48,"qenemy"), S(328,348,48,48,"qcoin"),
       S(470,396,72,96,"pipe"),
       S(1320,420,64,24,"plat"), S(1400,348,48,48,"invisible"),
-      S(1700,348,48,48,"brick"), S(1748,348,48,48,"qcoin"), S(1796,348,48,48,"brick"),
+      /* degrau + plataforma: dá para subir e passar POR CIMA do espinho
+         (antes os 3 blocos planos prendiam o jogador embaixo, sem pulo) */
+      S(1588,348,48,48,"qcoin"),
+      S(1700,396,48,48,"brick"), S(1748,348,48,48,"brick"), S(1796,348,48,48,"brick"),
       S(1980,GROUND_Y,180,48,"fake"),
       S(2380,372,72,120,"pipe")
     ],
@@ -366,7 +369,7 @@ function buildLevels(){
     ],
     popSpikes:[
       {x:1180,w:48,trigger:175,up:0,state:"hidden"},
-      {x:1860,w:96,trigger:185,up:0,state:"hidden"}
+      {x:1860,w:64,trigger:185,up:0,state:"hidden"}
     ],
     springs:[{x:2310,y:GROUND_Y-18,w:44,h:18}],
     plants:[{x:494,pipeY:396,phase:0.7},{x:2404,pipeY:372,phase:2.1}],
